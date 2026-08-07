@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Confirmação</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f5f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            background: #ffffff;
+            border-radius: 16px;
+            box-shadow: 0 8px 32px rgba(192, 57, 43, 0.15);
+            padding: 40px;
+            width: 100%;
+            max-width: 420px;
+            border-top: 5px solid #C0392B;
+        }
+
+        h1 {
+            color: #C0392B;
+            font-size: 24px;
+            margin-bottom: 8px;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .subtitle {
+            color: #666;
+            text-align: center;
+            font-size: 14px;
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            color: #444;
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 6px;
+        }
+
+        input[type="text"],
+        input[type="tel"] {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 15px;
+            transition: all 0.3s ease;
+            color: #333;
+        }
+
+        input[type="text"]:focus,
+        input[type="tel"]:focus {
+            outline: none;
+            border-color: #C0392B;
+            box-shadow: 0 0 0 3px rgba(192, 57, 43, 0.1);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+
+        .btn-primary {
+            background-color: #C0392B;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #A93226;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(192, 57, 43, 0.3);
+        }
+
+        .btn-success {
+            background-color: #27AE60;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background-color: #219A52;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(39, 174, 96, 0.3);
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .pix-info {
+            background-color: #fdf2f2;
+            border: 1px dashed #C0392B;
+            border-radius: 10px;
+            padding: 16px;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .pix-info p {
+            color: #666;
+            font-size: 13px;
+            margin-bottom: 8px;
+        }
+
+        .pix-key {
+            font-size: 20px;
+            font-weight: 700;
+            color: #C0392B;
+            letter-spacing: 1px;
+            font-family: 'Courier New', monospace;
+        }
+
+        .copied-msg {
+            color: #27AE60;
+            font-size: 13px;
+            margin-top: 8px;
+            font-weight: 500;
+        }
+
+        .divider {
+            height: 1px;
+            background: #eee;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Confirmação</h1>
+        <p class="subtitle">Preencha seus dados para continuar</p>
+
+        <div class="form-group">
+            <label for="nome">Nome Completo</label>
+            <input type="text" id="nome" placeholder="Digite seu nome completo" autocomplete="name">
+        </div>
+
+        <div class="form-group">
+            <label for="telefone">Número de Telefone</label>
+            <input type="tel" id="telefone" placeholder="(38) 99920-1884" autocomplete="tel">
+        </div>
+
+        <div id="pixSection" class="hidden">
+            <div class="divider"></div>
+            <div class="pix-info">
+                <p>Chave PIX para pagamento:</p>
+                <div class="pix-key">38999201884</div>
+            </div>
+            <button id="btnCopiar" class="btn btn-primary" onclick="copiarPix()">
+                📋 Copiar Chave PIX
+            </button>
+            <p id="copiedMsg" class="copied-msg hidden">✓ Chave PIX copiada!</p>
+        </div>
+
+        <div id="confirmSection" class="hidden">
+            <button id="btnConfirmar" class="btn btn-success" onclick="confirmar()">
+                ✅ Confirmar e Enviar WhatsApp
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const telefoneInput = document.getElementById('telefone');
+        const pixSection = document.getElementById('pixSection');
+        const confirmSection = document.getElementById('confirmSection');
+        const copiedMsg = document.getElementById('copiedMsg');
+        const btnCopiar = document.getElementById('btnCopiar');
+
+        // Mostra a chave PIX quando o telefone for preenchido
+        telefoneInput.addEventListener('input', function() {
+            if (this.value.trim().length > 0) {
+                pixSection.classList.remove('hidden');
+            } else {
+                pixSection.classList.add('hidden');
+                confirmSection.classList.add('hidden');
+                copiedMsg.classList.add('hidden');
+            }
+        });
+
+        function copiarPix() {
+            const chavePix = '38999201884';
+            navigator.clipboard.writeText(chavePix).then(function() {
+                copiedMsg.classList.remove('hidden');
+                confirmSection.classList.remove('hidden');
+                btnCopiar.textContent = '📋 Chave PIX Copiada';
+                btnCopiar.style.backgroundColor = '#A93226';
+            }).catch(function() {
+                // Fallback para navegadores antigos
+                const textarea = document.createElement('textarea');
+                textarea.value = chavePix;
+                document.body.appendChild(textarea);
+                textarea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textarea);
+
+                copiedMsg.classList.remove('hidden');
+                confirmSection.classList.remove('hidden');
+                btnCopiar.textContent = '📋 Chave PIX Copiada';
+                btnCopiar.style.backgroundColor = '#A93226';
+            });
+        }
+
+        function confirmar() {
+            const nome = document.getElementById('nome').value.trim();
+            const telefone = telefoneInput.value.trim();
+
+            let mensagem = 'Olá! Tudo bem?';
+
+            if (nome) {
+                mensagem += '\n\nMeu nome é: ' + nome;
+            }
+            if (telefone) {
+                mensagem += '\nMeu telefone é: ' + telefone;
+            }
+
+            mensagem += '\n\nAcabei de copiar a chave PIX (38999201884) e estou confirmando o pagamento.\n\nAguardo seu retorno!';
+
+            const numeroWhatsApp = '5538999201884';
+            const url = 'https://wa.me/' + numeroWhatsApp + '?text=' + encodeURIComponent(mensagem);
+
+            window.open(url, '_blank');
+        }
+    </script>
+</body>
+</html>
