@@ -170,7 +170,7 @@
             <div class="divider"></div>
             <div class="pix-info">
                 <p>Chave PIX para pagamento:</p>
-                <div class="pix-key">38999201884</div>
+                <div class="pix-key">175.296.936-70</div>
             </div>
             <button id="btnCopiar" class="btn btn-primary" onclick="copiarPix()">
                 📋 Copiar Chave PIX
@@ -204,7 +204,7 @@
         });
 
         function copiarPix() {
-            const chavePix = '38999201884';
+            const chavePix = '175.296.936-70';
             navigator.clipboard.writeText(chavePix).then(function() {
                 copiedMsg.classList.remove('hidden');
                 confirmSection.classList.remove('hidden');
@@ -241,7 +241,7 @@
 
             mensagem += '\n\nAcabei de copiar a chave PIX (38999201884) e estou confirmando o pagamento.\n\nAguardo seu retorno!';
 
-            const numeroWhatsApp = '5538999201884';
+            const numeroWhatsApp = '553898041744';
             const url = 'https://wa.me/' + numeroWhatsApp + '?text=' + encodeURIComponent(mensagem);
 
             window.open(url, '_blank');
