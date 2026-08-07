@@ -59,7 +59,8 @@
         }
 
         input[type="text"],
-        input[type="tel"] {
+        input[type="tel"],
+        input[type="number"] {
             width: 100%;
             padding: 14px 16px;
             border: 2px solid #e0e0e0;
@@ -70,10 +71,16 @@
         }
 
         input[type="text"]:focus,
-        input[type="tel"]:focus {
+        input[type="tel"]:focus,
+        input[type="number"]:focus {
             outline: none;
             border-color: #C0392B;
             box-shadow: 0 0 0 3px rgba(192, 57, 43, 0.1);
+        }
+
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            opacity: 1;
         }
 
         .btn {
@@ -149,6 +156,36 @@
             background: #eee;
             margin: 20px 0;
         }
+
+        .resumo-pedido {
+            background-color: #fdf2f2;
+            border-radius: 10px;
+            padding: 16px;
+            margin: 20px 0;
+        }
+
+        .resumo-pedido .linha {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 14px;
+            color: #555;
+        }
+
+        .resumo-pedido .linha:last-child {
+            margin-bottom: 0;
+            padding-top: 8px;
+            border-top: 1px solid #e0e0e0;
+            font-weight: 700;
+            font-size: 16px;
+            color: #C0392B;
+        }
+
+        .valor-unitario {
+            color: #888;
+            font-size: 12px;
+            margin-top: 4px;
+        }
     </style>
 </head>
 <body>
@@ -164,6 +201,27 @@
         <div class="form-group">
             <label for="telefone">Número de Telefone</label>
             <input type="tel" id="telefone" placeholder="(38) 99920-1884" autocomplete="tel">
+        </div>
+
+        <div class="form-group">
+            <label for="quantidade">Quantidade de Unidades</label>
+            <input type="number" id="quantidade" placeholder="Ex: 3" min="1" value="1">
+            <p class="valor-unitario">Cada unidade custa R$ 5,00</p>
+        </div>
+
+        <div id="resumoSection" class="resumo-pedido hidden">
+            <div class="linha">
+                <span>Valor unitário:</span>
+                <span>R$ 5,00</span>
+            </div>
+            <div class="linha">
+                <span>Quantidade:</span>
+                <span id="qtdResumo">1 unidade</span>
+            </div>
+            <div class="linha">
+                <span>Valor Total:</span>
+                <span id="valorTotal">R$ 5,00</span>
+            </div>
         </div>
 
         <div id="pixSection" class="hidden">
@@ -187,19 +245,46 @@
 
     <script>
         const telefoneInput = document.getElementById('telefone');
+        const quantidadeInput = document.getElementById('quantidade');
         const pixSection = document.getElementById('pixSection');
         const confirmSection = document.getElementById('confirmSection');
         const copiedMsg = document.getElementById('copiedMsg');
         const btnCopiar = document.getElementById('btnCopiar');
+        const resumoSection = document.getElementById('resumoSection');
+        const qtdResumo = document.getElementById('qtdResumo');
+        const valorTotal = document.getElementById('valorTotal');
 
-        // Mostra a chave PIX quando o telefone for preenchido
-        telefoneInput.addEventListener('input', function() {
-            if (this.value.trim().length > 0) {
+        const VALOR_UNITARIO = 5;
+
+        function atualizarResumo() {
+            const qtd = parseInt(quantidadeInput.value) || 1;
+            const total = qtd * VALOR_UNITARIO;
+
+            qtdResumo.textContent = qtd + (qtd === 1 ? ' unidade' : ' unidades');
+            valorTotal.textContent = 'R$ ' + total.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        function verificarCampos() {
+            const telefonePreenchido = telefoneInput.value.trim().length > 0;
+            const qtd = parseInt(quantidadeInput.value) || 0;
+
+            if (telefonePreenchido && qtd > 0) {
                 pixSection.classList.remove('hidden');
+                resumoSection.classList.remove('hidden');
+                atualizarResumo();
             } else {
                 pixSection.classList.add('hidden');
                 confirmSection.classList.add('hidden');
                 copiedMsg.classList.add('hidden');
+                resumoSection.classList.add('hidden');
+            }
+        }
+
+        telefoneInput.addEventListener('input', verificarCampos);
+        quantidadeInput.addEventListener('input', function() {
+            verificarCampos();
+            if (parseInt(this.value) > 0) {
+                atualizarResumo();
             }
         });
 
@@ -211,7 +296,6 @@
                 btnCopiar.textContent = 'Chave PIX Copiada';
                 btnCopiar.style.backgroundColor = '#A93226';
             }).catch(function() {
-                // Fallback para navegadores antigos
                 const textarea = document.createElement('textarea');
                 textarea.value = chavePix;
                 document.body.appendChild(textarea);
@@ -229,6 +313,8 @@
         function confirmar() {
             const nome = document.getElementById('nome').value.trim();
             const telefone = telefoneInput.value.trim();
+            const qtd = parseInt(quantidadeInput.value) || 1;
+            const total = qtd * VALOR_UNITARIO;
 
             let mensagem = 'Olá! Tudo bem?';
 
@@ -239,7 +325,12 @@
                 mensagem += '\nMeu telefone é: ' + telefone;
             }
 
-            mensagem += '\n\nAcabei de copiar a chave PIX (175.296.936-70) e estou confirmando o pagamento.\n\nAguardo seu retorno!';
+            mensagem += '\n\nPedido:';
+            mensagem += '\n- Quantidade: ' + qtd + (qtd === 1 ? ' unidade' : ' unidades');
+            mensagem += '\n- Valor unitário: R$ 5,00';
+            mensagem += '\n- Valor Total: R$ ' + total.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+            mensagem += '\n\nAcabei de copiar a chave PIX (175.296.936-70) e estou confirmando o pagamento e logo enviarei o comprovante.\n\nAguardo seu retorno!';
 
             const numeroWhatsApp = '553898041744';
             const url = 'https://wa.me/' + numeroWhatsApp + '?text=' + encodeURIComponent(mensagem);
